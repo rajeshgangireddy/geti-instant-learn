@@ -140,7 +140,11 @@ class COCODataset(Dataset):
         cat_name_to_id = {cat["name"]: cat["id"] for cat in all_cats}
 
         if self.categories_filter is not None:
-            valid_cat_ids = [cat_name_to_id[c] for c in self.categories_filter if c in cat_name_to_id]
+            missing = sorted(set(self.categories_filter) - set(cat_name_to_id))
+            if missing:
+                msg = f"Requested categories not found in COCO annotations: {missing}"
+                raise ValueError(msg)
+            valid_cat_ids = [cat_name_to_id[c] for c in self.categories_filter]
         else:
             valid_cat_ids = list(cat_name_to_id.values())
 

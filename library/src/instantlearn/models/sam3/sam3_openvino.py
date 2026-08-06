@@ -301,7 +301,13 @@ class SAM3OpenVINO(OpenVINOModel):
             return CLIPTokenizerFast.from_pretrained(str(tokenizer_path))
         if (self.model_dir / "tokenizer.json").exists():
             return CLIPTokenizerFast.from_pretrained(str(self.model_dir))
-        return CLIPTokenizerFast.from_pretrained(self.model_id)
+        msg = (
+            f"No tokenizer files found in {self.model_dir}. SAM3 OpenVINO models must be "
+            "exported locally (see SAM3.to_openvino()), which saves the tokenizer alongside "
+            "the IR. Refusing to download from HuggingFace to stay torch-free and avoid "
+            "redistributing licensed SAM3 assets."
+        )
+        raise FileNotFoundError(msg)
 
     def _ensure_geometry_exemplar_loaded(self) -> None:
         """Lazy-load the geometry-encoder-exemplar model on first use."""

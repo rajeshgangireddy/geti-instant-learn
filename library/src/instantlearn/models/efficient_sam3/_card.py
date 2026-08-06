@@ -13,7 +13,7 @@ _EFFICIENT_SAM3_CARD = ModelCard(
     name="EfficientSAM3",
     family="efficient_sam3",
     description="Distilled SAM3 with lightweight student backbones for text and visual prompting.",
-    prompt_types=frozenset({PromptType.TEXT, PromptType.MASK, PromptType.BOUNDING_BOX, PromptType.POINT}),
+    prompt_types=frozenset({PromptType.TEXT, PromptType.BOUNDING_BOX, PromptType.POINT}),
     shot_modes=frozenset({ShotMode.ZERO_SHOT, ShotMode.ONE_SHOT, ShotMode.FEW_SHOT}),
     exportable_to=frozenset({Backend.OPENVINO, Backend.ONNX}),
 )

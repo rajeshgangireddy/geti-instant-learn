@@ -191,7 +191,11 @@ def make_lvis_dataframe(
     if categories is not None:
         all_cats = lvis_api.load_cats(lvis_api.get_cat_ids())
         category_name_to_id = {cat["name"]: cat["id"] for cat in all_cats}
-        valid_category_ids = [category_name_to_id[cat] for cat in categories if cat in category_name_to_id]
+        missing = sorted(set(categories) - set(category_name_to_id))
+        if missing:
+            msg = f"Requested categories not found in LVIS annotations: {missing}"
+            raise ValueError(msg)
+        valid_category_ids = [category_name_to_id[cat] for cat in categories]
     else:
         valid_category_ids = None
 

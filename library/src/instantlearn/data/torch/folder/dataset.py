@@ -186,11 +186,11 @@ def make_folder_dataframe(
 
     # Filter categories if specified
     if categories is not None:
+        missing = sorted(set(categories) - set(available_categories))
+        if missing:
+            msg = f"Requested categories not found under {images_root}: {missing}"
+            raise ValueError(msg)
         available_categories = [cat for cat in available_categories if cat in categories]
-
-        # If no available categories are found, use the categories passed in
-        if not available_categories:
-            available_categories = categories
 
     if not available_categories:
         msg = "No valid categories found"
@@ -248,7 +248,7 @@ def make_folder_dataframe(
                 "image_path": str(img_file),
                 "categories": [category],  # List with single element
                 "category_ids": [category_id],  # List with single element
-                "mask_paths": [str(mask_file)] if mask_file is not None else [None],  # List with single element
+                "mask_paths": [str(mask_file)] if mask_file is not None else None,  # None if no mask
                 "is_reference": [is_reference],  # List with single element
                 "n_shot": [n_shot],  # List with single element
             })

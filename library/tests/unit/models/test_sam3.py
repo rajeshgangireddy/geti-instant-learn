@@ -151,12 +151,11 @@ class TestSAM3Initialization:
     """Test SAM3 initialization for both prompt modes."""
 
     def test_card_advertises_all_prompt_capabilities(self) -> None:
-        """Test SAM3 card exposes text, spatial, and visual-exemplar prompts."""
+        """Test SAM3 card exposes text and spatial prompts."""
         card = SAM3.card()
 
         assert card.prompt_types == frozenset({
             PromptType.TEXT,
-            PromptType.MASK,
             PromptType.BOUNDING_BOX,
             PromptType.POINT,
         })

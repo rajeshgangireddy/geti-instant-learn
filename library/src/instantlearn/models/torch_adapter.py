@@ -307,19 +307,25 @@ def sample_to_tensors(sample: Sample, device: str = "cpu") -> TensorSample:
     torch boundary — ``Sample`` itself never imports torch.
 
     Args:
-        sample: Backend-neutral sample. Numpy arrays are converted to tensors;
-            tensor-valued fields are moved to *device* for compatibility with
-            existing torch examples.
+        sample: Backend-neutral sample. All array-valued fields must be numpy
+            arrays; ``Sample`` never carries torch tensors.
         device: Target device string, e.g. ``"cpu"`` or ``"cuda"``.
 
     Returns:
         A ``TensorSample`` with all non-``None`` fields moved to *device*.
+
+    Raises:
+        TypeError: If any array-valued field holds a torch tensor instead of
+            a numpy array.
     """
 
-    def _to_tensor(value: np.ndarray | torch.Tensor | None, *, dtype: torch.dtype | None = None) -> torch.Tensor | None:
+    def _to_tensor(value: np.ndarray | None, *, dtype: torch.dtype | None = None) -> torch.Tensor | None:
         if value is None:
             return None
-        tensor = value if isinstance(value, torch.Tensor) else torch.from_numpy(np.ascontiguousarray(value))
+        if isinstance(value, torch.Tensor):
+            msg = "Sample fields must be numpy arrays, not torch tensors"
+            raise TypeError(msg)
+        tensor = torch.from_numpy(np.ascontiguousarray(value))
         return tensor.to(device=device, dtype=dtype) if dtype is not None else tensor.to(device=device)
 
     image_t = None
